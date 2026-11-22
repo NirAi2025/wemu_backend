@@ -213,7 +213,10 @@ class StripeWebhookService
                 } elseif ($localPlan && $localPlan->max_users > 2) {
                     $subType = 'family';
                 }
-                $user->update(['subscription_type' => $subType]);
+                $user->update([
+                    'subscription_type' => $subType,
+                    'completed_steps' => $user->completed_steps > 1 ? $user->completed_steps : 2
+                ]);
             }
 
             DB::commit();
@@ -486,4 +489,3 @@ class StripeWebhookService
         }
     }
 }
-

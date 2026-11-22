@@ -30,7 +30,7 @@ class SubscriptionController extends BaseController
     public function subscriptions(Request $request)
     {
         try {
-            $subscription = Subscription::where(['available_for' => 1, 'status' => 1])->get();
+            $subscription = Subscription::where(['available_for' => 1, 'status' => 1, 'is_default' => 0])->get();
             return $this->responseJson(true, 200, 'Subscription fetched successfully', $subscription);
         } catch (\Exception $e) {
             logger($e->getMessage() . '--' . $e->getLine() . '--' . $e->getFile());

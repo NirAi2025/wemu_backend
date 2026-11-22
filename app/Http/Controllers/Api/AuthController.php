@@ -114,6 +114,7 @@ class AuthController extends BaseController
                 'verification_code' => $otp,
                 'registration_ip' => request()->ip(),
                 'auth_provider' => 'email',
+                'completed_steps' => 1
             ]);
 
             try {
@@ -305,7 +306,7 @@ class AuthController extends BaseController
 
                     $status = true;
                     $code = 200;
-                    $response = ['token' => $token, 'user' => new AuthResource($user)];
+                    $response = ['token' => $token, 'user' => new AuthResource($user), 'completed_steps' => $user->completed_steps];
                     $message = 'OTP Verify Successfully';
                 } else {
                     $status = false;
