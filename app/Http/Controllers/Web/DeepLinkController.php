@@ -18,7 +18,7 @@ class DeepLinkController extends Controller
      */
     public function appleAppSiteAssociation(): JsonResponse
     {
-        $teamId = config('services.apple.team_id', env('APPLE_TEAM_ID', 'TEAM_ID'));
+        $teamId = config('services.apple.team_id', env('APPLE_TEAM_ID', 'BA966UTYZB'));
         $bundleId = config('services.apple.bundle_id', env('APPLE_BUNDLE_ID', 'com.wemu.app'));
         $appId = "{$teamId}.{$bundleId}";
 
