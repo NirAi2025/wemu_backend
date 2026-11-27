@@ -1,7 +1,9 @@
 <?php
 
+use \App\Http\Controllers\Web\DeepLinkController;
 use App\Http\Controllers\Web\HomeController;
 use Illuminate\Support\Facades\Route;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -64,3 +66,10 @@ Route::get('/mail/app-update', function () {
 Route::match(['get', 'post'], '/delete-user', [\App\Http\Controllers\Admin\AuthController::class, 'deleteAccount'])->name('web.delete.user');
 Route::match(['get', 'post'], '/delete-account', [\App\Http\Controllers\Admin\AuthController::class, 'deleteAccount'])->name('web.delete.account');
 Route::match(['get', 'post'], '/delete/account', [\App\Http\Controllers\Admin\AuthController::class, 'deleteAccount']);
+
+// Deep Linking / Universal Links (Apple App Site Association & Android Asset Links)
+Route::controller(DeepLinkController::class)->group(function () {
+    Route::get('/apple-app-site-association', 'appleAppSiteAssociation')->name('apple.app-site-association');
+    Route::get('/.well-known/apple-app-site-association', 'appleAppSiteAssociation')->name('apple.well-known.app-site-association');
+    Route::get('/.well-known/assetlinks.json', 'assetLinks')->name('android.assetlinks');
+});

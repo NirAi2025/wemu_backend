@@ -38,4 +38,14 @@ return [
         'currency' => env('STRIPE_CURRENCY', 'usd'),
     ],
 
+    'apple' => [
+        'team_id' => env('APPLE_TEAM_ID', 'TEAM_ID'),
+        'bundle_id' => env('APPLE_BUNDLE_ID', 'com.wemu.app'),
+    ],
+
+    'android' => [
+        'package_name' => env('ANDROID_PACKAGE_NAME', 'com.wemu.app'),
+        'sha256_cert_fingerprints' => env('ANDROID_SHA256_FINGERPRINT', ''),
+    ],
+
 ];

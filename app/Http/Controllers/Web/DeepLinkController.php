@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Http\Controllers\Web;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
+
+class DeepLinkController extends Controller
+{
+    /**
+     * Serve Apple App Site Association (AASA) for iOS Universal Links.
+     *
+     * Accessible via:
+     * - https://yourdomain.com/.well-known/apple-app-site-association
+     * - https://yourdomain.com/apple-app-site-association
+     *
+     * @return JsonResponse
+     */
+    public function appleAppSiteAssociation(): JsonResponse
+    {
+        $teamId = config('services.apple.team_id', env('APPLE_TEAM_ID', 'TEAM_ID'));
+        $bundleId = config('services.apple.bundle_id', env('APPLE_BUNDLE_ID', 'com.wemu.app'));
+        $appId = "{$teamId}.{$bundleId}";
+
+        $payload = [
+            'applinks' => [
+                'apps' => [],
+                'details' => [
+                    [
+                        'appID' => $appId,
+                        'paths' => [
+                            '/song/*',
+                            '/songs/*',
+                            '/album/*',
+                            '/albums/*',
+                            '/playlist/*',
+                            '/playlists/*',
+                            '/artist/*',
+                            '/profile/*',
+                            '/share/*',
+                            '/home',
+                            '/',
+                        ],
+                    ],
+                ],
+            ],
+            'webcredentials' => [
+                'apps' => [
+                    $appId,
+                ],
+            ],
+        ];
+
+        return response()->json($payload, 200, [
+            'Content-Type' => 'application/json',
+            'Cache-Control' => 'max-age=3600, public',
+        ], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+    }
+
+    /**
+     * Serve Android Digital Asset Links for Android App Links.
+     *
+     * Accessible via:
+     * - https://yourdomain.com/.well-known/assetlinks.json
+     *
+     * @return JsonResponse
+     */
+    public function assetLinks(): JsonResponse
+    {
+        $package = config('services.android.package_name', env('ANDROID_PACKAGE_NAME', 'com.wemu.app'));
+        $fingerprints = config('services.android.sha256_cert_fingerprints', env('ANDROID_SHA256_FINGERPRINT', ''));
+
+        $shaList = array_values(array_filter(array_map('trim', explode(',', (string) $fingerprints))));
+
+        $payload = [
+            [
+                'relation' => [
+                    'delegate_permission/common.handle_all_urls',
+                ],
+                'target' => [
+                    'namespace' => 'android_app',
+                    'package_name' => $package,
+                    'sha256_cert_fingerprints' => !empty($shaList) ? $shaList : [
+                        'FA:C6:17:45:DC:09:03:78:6F:B9:ED:E6:2A:96:2B:39:9F:73:48:F0:BB:6F:89:9B:83:32:66:75:91:03:3B:9C'
+                    ],
+                ],
+            ],
+        ];
+
+        return response()->json($payload, 200, [
+            'Content-Type' => 'application/json',
+            'Cache-Control' => 'max-age=3600, public',
+        ], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+    }
+}
