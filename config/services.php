@@ -39,7 +39,7 @@ return [
     ],
 
     'apple' => [
-        'team_id' => env('APPLE_TEAM_ID', 'TEAM_ID'),
+        'team_id' => env('APPLE_TEAM_ID', 'BA966UTYZB'),
         'bundle_id' => env('APPLE_BUNDLE_ID', 'com.wemu.app'),
     ],
 
