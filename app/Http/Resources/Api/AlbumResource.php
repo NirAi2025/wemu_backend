@@ -24,6 +24,8 @@ class AlbumResource extends JsonResource
             'release_date' => $this->release_date,
             'created_at' => $this->created_at,
             'artist' => new ArtistResource($this->whenLoaded('user')),
+            'share_link' => $this->share_link,
+            'sharable_link' => $this->share_link,
         ];
     }
 }

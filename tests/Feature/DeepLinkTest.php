@@ -90,4 +90,47 @@ class DeepLinkTest extends TestCase
         $this->assertEquals('com.wemu.music', $data[0]['target']['package_name']);
         $this->assertEquals(['11:22:33:44:55:66'], $data[0]['target']['sha256_cert_fingerprints']);
     }
+
+    /**
+     * Test Song, Album, and Playlist sharable link generation and resource mapping.
+     */
+    public function test_sharable_links_on_resources(): void
+    {
+        config(['services.deeplink.base_url' => 'https://wemu.online']);
+
+        $song = new \App\Models\Song();
+        $song->id = 123;
+        $song->title = 'Test Song';
+        $song->setRelation('streamLogs', collect());
+
+        $this->assertEquals('https://wemu.online/song/123', $song->share_link);
+
+        $songResource = (new \App\Http\Resources\Api\SongResource($song))->toArray(request());
+        $this->assertArrayHasKey('share_link', $songResource);
+        $this->assertArrayHasKey('sharable_link', $songResource);
+        $this->assertEquals('https://wemu.online/song/123', $songResource['share_link']);
+        $this->assertEquals('https://wemu.online/song/123', $songResource['sharable_link']);
+
+        $album = new \App\Models\Album();
+        $album->id = 456;
+        $album->title = 'Test Album';
+
+        $this->assertEquals('https://wemu.online/album/456', $album->share_link);
+
+        $albumResource = (new \App\Http\Resources\Api\AlbumResource($album))->toArray(request());
+        $this->assertArrayHasKey('share_link', $albumResource);
+        $this->assertArrayHasKey('sharable_link', $albumResource);
+        $this->assertEquals('https://wemu.online/album/456', $albumResource['share_link']);
+
+        $playlist = new \App\Models\PlayList();
+        $playlist->id = 789;
+        $playlist->name = 'Test Playlist';
+
+        $this->assertEquals('https://wemu.online/playlist/789', $playlist->share_link);
+
+        $playlistResource = (new \App\Http\Resources\Api\PlayListResource($playlist))->toArray(request());
+        $this->assertArrayHasKey('share_link', $playlistResource);
+        $this->assertArrayHasKey('sharable_link', $playlistResource);
+        $this->assertEquals('https://wemu.online/playlist/789', $playlistResource['share_link']);
+    }
 }

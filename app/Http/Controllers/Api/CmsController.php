@@ -49,12 +49,61 @@ class CmsController extends BaseController
 
                 // When a specific slug is requested, return the single page object
                 $cmsPage = $query->first();
+                if ($cmsPage) {
+                    $cmsPage->description = $this->parseDescription($cmsPage->description);
+                }
                 return $this->responseJson(true, 200, "Page fetch successfully", $cmsPage);
             }
-            $cmsPages = $query->get();
+            $cmsPages = $query->get()->map(function ($page) {
+                $page->description = $this->parseDescription($page->description);
+                return $page;
+            });
             return $this->responseJson(true, 200, "Pages fetch successfully", $cmsPages);
         } catch (\Exception $ex) {
             return $this->responseJson(false, 500, "Something went wrong");
         }
+    }
+
+    /**
+     * Parse description into an array of objects/blocks.
+     *
+     * @param mixed $description
+     * @return array
+     */
+    private function parseDescription($description): array
+    {
+        if (empty($description)) {
+            return [];
+        }
+
+        if (is_array($description)) {
+            return $description;
+        }
+
+        if (is_string($description)) {
+            $decoded = json_decode($description, true);
+            if (json_last_error() === JSON_ERROR_NONE) {
+                // Handle double-encoded JSON strings if any
+                if (is_string($decoded)) {
+                    $secondDecoded = json_decode($decoded, true);
+                    if (json_last_error() === JSON_ERROR_NONE && is_array($secondDecoded)) {
+                        return $secondDecoded;
+                    }
+                }
+                if (is_array($decoded)) {
+                    return $decoded;
+                }
+            }
+
+            // Fallback for legacy plain text or raw HTML strings
+            return [
+                [
+                    'title'   => '',
+                    'content' => $description,
+                ]
+            ];
+        }
+
+        return [];
     }
 }

@@ -65,10 +65,23 @@ class Song extends Model
     }
     public function getStreamCountAttribute()
     {
+        if ($this->relationLoaded('streamLogs')) {
+            return $this->streamLogs->count();
+        }
         return $this->streamLogs()->count();
     }
     public function streamLogs()
     {
         return $this->hasMany(StreamLog::class);
+    }
+    public function getShareLinkAttribute(): string
+    {
+        $baseUrl = config('services.deeplink.base_url');
+        if (empty($baseUrl) || $baseUrl === 'http://localhost') {
+            $baseUrl = config('app.env') === 'production' ? 'https://wemu.online' : url('/');
+        }
+        $baseUrl = rtrim($baseUrl, '/');
+
+        return "{$baseUrl}/song/{$this->id}";
     }
 }

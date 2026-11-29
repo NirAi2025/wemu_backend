@@ -48,4 +48,8 @@ return [
         'sha256_cert_fingerprints' => env('ANDROID_SHA256_FINGERPRINT', ''),
     ],
 
+    'deeplink' => [
+        'base_url' => env('APP_DEEPLINK_BASE_URL', env('APP_URL', 'https://wemu.online')),
+    ],
+
 ];

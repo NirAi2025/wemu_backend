@@ -37,4 +37,14 @@ class PlayList extends Model
     {
         return $this->belongsTo(User::class);
     }
+    public function getShareLinkAttribute(): string
+    {
+        $baseUrl = config('services.deeplink.base_url');
+        if (empty($baseUrl) || $baseUrl === 'http://localhost') {
+            $baseUrl = config('app.env') === 'production' ? 'https://wemu.online' : url('/');
+        }
+        $baseUrl = rtrim($baseUrl, '/');
+
+        return "{$baseUrl}/playlist/{$this->id}";
+    }
 }

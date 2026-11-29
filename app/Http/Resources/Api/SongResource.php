@@ -39,6 +39,8 @@ class SongResource extends JsonResource
             'album' => new AlbumResource($this->whenLoaded('album')),
             'genre' => $this->whenLoaded('genre'),
             'is_liked' => auth()->user() ? $this->isSongLiked(auth()->id()) : false,
+            'share_link' => $this->share_link,
+            'sharable_link' => $this->share_link,
         ];
     }
     public function totalSongsDuration($totalSongDuration)

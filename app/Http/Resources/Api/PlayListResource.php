@@ -25,8 +25,10 @@ class PlayListResource extends JsonResource
             'followers_count' => $this->followers_count ?? 0,
             'play_count' => $this->play_count ?? 0,
             'created_at' => $this->created_at,
+            'share_link' => $this->share_link,
+            'sharable_link' => $this->share_link,
         ];
-        if (str_contains(request()->route()->getName(), 'playlist.details')) {
+        if (str_contains(request()->route()?->getName() ?? '', 'playlist.details')) {
             $dataArray['songs'] = $this->when(isset($this->songs_paginated), $this->songs_paginated);
         }
         return $dataArray;
