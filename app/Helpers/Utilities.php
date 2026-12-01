@@ -206,6 +206,44 @@ if (!function_exists('safe_b64decode')) {
     }
 }
 
+if (!function_exists('encryptShareId')) {
+    function encryptShareId($id): string
+    {
+        if ($id === null || $id === '') {
+            return '';
+        }
+
+        $encrypted = \Illuminate\Support\Facades\Crypt::encryptString((string) $id);
+        return rtrim(strtr($encrypted, '+/', '-_'), '=');
+    }
+}
+
+if (!function_exists('decryptShareId')) {
+    function decryptShareId($value): ?int
+    {
+        if (is_numeric($value)) {
+            return (int) $value;
+        }
+
+        if (!is_string($value) || $value === '') {
+            return null;
+        }
+
+        try {
+            $b64 = strtr($value, '-_', '+/');
+            $mod4 = strlen($b64) % 4;
+            if ($mod4) {
+                $b64 .= str_repeat('=', 4 - $mod4);
+            }
+
+            $decrypted = \Illuminate\Support\Facades\Crypt::decryptString($b64);
+            return is_numeric($decrypted) ? (int) $decrypted : null;
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+}
+
 if (!function_exists('human_date')) {
     function human_date($date)
     {

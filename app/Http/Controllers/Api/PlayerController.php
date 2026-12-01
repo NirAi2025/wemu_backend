@@ -40,7 +40,14 @@ class PlayerController extends BaseController
      */
     public function playerQueue(Request $request)
     {
-        $validator = Validator::make($request->all(), [
+        $resolvedSourceId = $request->filled('source_id') ? decryptShareId($request->source_id) : null;
+
+        $validator = Validator::make([
+            'source_type' => $request->source_type,
+            'source_id' => $resolvedSourceId,
+            'keyword' => $request->keyword,
+            'direction' => $request->direction,
+        ], [
             'source_type' => 'required|string', // Loosened because of dynamic '*-for-you' types from dashboard
             'source_id' => 'required_if:source_type,album,artist,playlist|integer|nullable',
             'keyword' => 'required_if:source_type,search|string|nullable',
@@ -53,7 +60,7 @@ class PlayerController extends BaseController
 
         try {
             $sourceType = $request->source_type;
-            $sourceId = $request->source_id;
+            $sourceId = $resolvedSourceId;
             $perPage = $request->per_page ?? 15;
             $page = $request->page ?? 1;
 

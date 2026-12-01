@@ -55,6 +55,6 @@ class Album extends Model
         }
         $baseUrl = rtrim($baseUrl, '/');
 
-        return "{$baseUrl}/album/{$this->id}";
+        return "{$baseUrl}/album/" . encryptShareId($this->id);
     }
 }

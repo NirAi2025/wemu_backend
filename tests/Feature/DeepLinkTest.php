@@ -103,34 +103,57 @@ class DeepLinkTest extends TestCase
         $song->title = 'Test Song';
         $song->setRelation('streamLogs', collect());
 
-        $this->assertEquals('https://wemu.online/song/123', $song->share_link);
+        $songShareLink = $song->share_link;
+        $this->assertStringStartsWith('https://wemu.online/song/', $songShareLink);
+        $songToken = str_replace('https://wemu.online/song/', '', $songShareLink);
+        $this->assertNotEquals('123', $songToken);
+        $this->assertMatchesRegularExpression('/^[A-Za-z0-9\-_]+$/', $songToken);
+        $this->assertSame(123, decryptShareId($songToken));
 
         $songResource = (new \App\Http\Resources\Api\SongResource($song))->toArray(request());
         $this->assertArrayHasKey('share_link', $songResource);
         $this->assertArrayHasKey('sharable_link', $songResource);
-        $this->assertEquals('https://wemu.online/song/123', $songResource['share_link']);
-        $this->assertEquals('https://wemu.online/song/123', $songResource['sharable_link']);
+        $this->assertStringStartsWith('https://wemu.online/song/', $songResource['share_link']);
+        $this->assertSame(123, decryptShareId(str_replace('https://wemu.online/song/', '', $songResource['share_link'])));
+        $this->assertSame(123, decryptShareId(str_replace('https://wemu.online/song/', '', $songResource['sharable_link'])));
 
         $album = new \App\Models\Album();
         $album->id = 456;
         $album->title = 'Test Album';
 
-        $this->assertEquals('https://wemu.online/album/456', $album->share_link);
+        $albumShareLink = $album->share_link;
+        $this->assertStringStartsWith('https://wemu.online/album/', $albumShareLink);
+        $albumToken = str_replace('https://wemu.online/album/', '', $albumShareLink);
+        $this->assertNotEquals('456', $albumToken);
+        $this->assertMatchesRegularExpression('/^[A-Za-z0-9\-_]+$/', $albumToken);
+        $this->assertSame(456, decryptShareId($albumToken));
 
         $albumResource = (new \App\Http\Resources\Api\AlbumResource($album))->toArray(request());
         $this->assertArrayHasKey('share_link', $albumResource);
         $this->assertArrayHasKey('sharable_link', $albumResource);
-        $this->assertEquals('https://wemu.online/album/456', $albumResource['share_link']);
+        $this->assertStringStartsWith('https://wemu.online/album/', $albumResource['share_link']);
+        $this->assertSame(456, decryptShareId(str_replace('https://wemu.online/album/', '', $albumResource['share_link'])));
 
         $playlist = new \App\Models\PlayList();
         $playlist->id = 789;
         $playlist->name = 'Test Playlist';
 
-        $this->assertEquals('https://wemu.online/playlist/789', $playlist->share_link);
+        $playlistShareLink = $playlist->share_link;
+        $this->assertStringStartsWith('https://wemu.online/playlist/', $playlistShareLink);
+        $playlistToken = str_replace('https://wemu.online/playlist/', '', $playlistShareLink);
+        $this->assertNotEquals('789', $playlistToken);
+        $this->assertMatchesRegularExpression('/^[A-Za-z0-9\-_]+$/', $playlistToken);
+        $this->assertSame(789, decryptShareId($playlistToken));
 
         $playlistResource = (new \App\Http\Resources\Api\PlayListResource($playlist))->toArray(request());
         $this->assertArrayHasKey('share_link', $playlistResource);
         $this->assertArrayHasKey('sharable_link', $playlistResource);
-        $this->assertEquals('https://wemu.online/playlist/789', $playlistResource['share_link']);
+        $this->assertStringStartsWith('https://wemu.online/playlist/', $playlistResource['share_link']);
+        $this->assertSame(789, decryptShareId(str_replace('https://wemu.online/playlist/', '', $playlistResource['share_link'])));
+
+        // Backwards compatibility with numeric IDs & rejection of invalid tokens
+        $this->assertSame(123, decryptShareId('123'));
+        $this->assertNull(decryptShareId('invalid-tampered-token'));
+        $this->assertNull(decryptShareId(''));
     }
 }

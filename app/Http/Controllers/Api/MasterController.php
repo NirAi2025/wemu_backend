@@ -200,8 +200,10 @@ class MasterController extends BaseController
      */
     public function songsByAlbum($albumId)
     {
+        $resolvedAlbumId = decryptShareId($albumId);
+
         $validator = Validator::make(
-            ['album_id' => $albumId],
+            ['album_id' => $resolvedAlbumId],
             [
                 'album_id' => 'required|exists:albums,id',
             ]
@@ -210,7 +212,7 @@ class MasterController extends BaseController
             return $this->responseJson(false, 422, $validator->errors()->first(), []);
         }
         try {
-            $songs = Song::where('album_id', $albumId)
+            $songs = Song::where('album_id', $resolvedAlbumId)
                 ->with('artist', 'album', 'genre')
                 ->orderByRaw('COALESCE(track_number, 999999) asc')
                 ->orderBy('id', 'asc')

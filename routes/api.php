@@ -164,6 +164,7 @@ Route::middleware('auth:api')->group(function () {
         Route::get('/trending-search-items', 'trendingSearches')->name('trending.search.items');
         Route::get('/biggest-hits', 'biggestHits')->name('biggest.hits');
         Route::get('/song/skip', 'skipSong')->name('song.skip');
+        Route::get('/song/details/{id}', 'songDetails')->name('song.details');
     });
     Route::controller(SubscriptionController::class)->group(function () {
         Route::get('/my-current-subscription', 'myCurrentSubscription')->name('my-current-subscription');

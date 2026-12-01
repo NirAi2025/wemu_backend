@@ -2053,6 +2053,42 @@
                 ]
             }
         },
+        "/api/song/details/{id}": {
+            "get": {
+                "tags": [
+                    "Song"
+                ],
+                "summary": "Get song details",
+                "operationId": "f3521a504f49e8a88f4a26f0e6d30ea2",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID of the song",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Song details fetched successfully"
+                    },
+                    "404": {
+                        "description": "Song not found"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/api/subscriptions": {
             "get": {
                 "tags": [

@@ -4,8 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use \App\Models\Subscription;
 use App\Http\Controllers\BaseController;
-use App\Http\Resources\Api\AlbumResource;
-use App\Http\Resources\Api\ArtistResource;
 use App\Http\Resources\Api\PaginateAlbumCollection;
 use App\Http\Resources\Api\PaginateArtistCollection;
 use App\Http\Resources\Api\PaginatePlayListResource;
@@ -302,8 +300,10 @@ class SongController extends BaseController
      */
     public function playListDetails($playlistId, Request $request)
     {
+        $resolvedPlaylistId = decryptShareId($playlistId);
+
         $validator = Validator::make(
-            ['playlist_id' => $playlistId],
+            ['playlist_id' => $resolvedPlaylistId],
             [
                 'playlist_id' => 'required|integer|exists:play_lists,id',
             ]
@@ -313,7 +313,7 @@ class SongController extends BaseController
         }
         try {
             $perPage = $request->per_page ?? 15;
-            $playlist = PlayList::find($playlistId);
+            $playlist = PlayList::find($resolvedPlaylistId);
             if (!$playlist) {
                 return $this->responseJson(false, 404, 'Playlist not found', (object)[]);
             }
@@ -890,6 +890,51 @@ class SongController extends BaseController
             ]);
 
             return $this->responseJson(true, 200, 'Song skipped', ['is_skipped' => true]);
+        } catch (\Exception $e) {
+            logger($e->getMessage() . '--' . $e->getLine() . '--' . $e->getFile());
+            return $this->responseJson(false, 500, 'Something went wrong', (object)[]);
+        }
+    }
+    /**
+     * @OA\Get(
+     *     path="/api/song/details/{id}",
+     *     summary="Get song details",
+     *     tags={"Song"},
+     *     security={{"bearerAuth": {}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         description="ID of the song",
+     *         required=true,
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\Response(response=200, description="Song details fetched successfully"),
+     *     @OA\Response(response=404, description="Song not found"),
+     *     @OA\Response(response=422, description="Validation error")
+     * )
+     */
+    public function songDetails($id)
+    {
+        $resolvedSongId = decryptShareId($id);
+
+        $validator = Validator::make(
+            ['id' => $resolvedSongId],
+            ['id' => 'required|integer|exists:songs,id']
+        );
+        if ($validator->fails()) {
+            return $this->responseJson(false, 422, $validator->errors()->first(), (object)[]);
+        }
+
+        try {
+            $song = Song::with(['artist', 'album', 'genre', 'streamLogs'])
+                ->where('status', 1)
+                ->find($resolvedSongId);
+
+            if (!$song) {
+                return $this->responseJson(false, 404, 'Song not found', (object)[]);
+            }
+
+            return $this->responseJson(true, 200, 'Song details fetched successfully', new SongResource($song));
         } catch (\Exception $e) {
             logger($e->getMessage() . '--' . $e->getLine() . '--' . $e->getFile());
             return $this->responseJson(false, 500, 'Something went wrong', (object)[]);
