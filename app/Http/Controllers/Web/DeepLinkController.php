@@ -3,7 +3,11 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Models\Album;
+use App\Models\PlayList;
+use App\Models\Song;
 use Illuminate\Http\JsonResponse;
+use Illuminate\View\View;
 
 class DeepLinkController extends Controller
 {
@@ -91,5 +95,83 @@ class DeepLinkController extends Controller
             'Content-Type' => 'application/json',
             'Cache-Control' => 'max-age=3600, public',
         ], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+    }
+
+    /**
+     * Web fallback page for shared song deep links.
+     */
+    public function song(string $id): View
+    {
+        $songId = decryptShareId($id);
+        if (!$songId) {
+            abort(404);
+        }
+
+        $song = Song::with('artist')->where('status', 1)->find($songId);
+        if (!$song) {
+            abort(404);
+        }
+
+        return view('frontend.pages.deeplink', [
+            'type' => 'song',
+            'title' => $song->title,
+            'subtitle' => $song->artist?->name ?? $song->artist_name ?? 'WEMU Artist',
+            'description' => $song->description ?: "Listen to {$song->title} on WEMU",
+            'image' => $song->cover_image_path,
+            'shareUrl' => $song->share_link,
+            'appDeepLink' => "wemu://song/{$id}",
+        ]);
+    }
+
+    /**
+     * Web fallback page for shared album deep links.
+     */
+    public function album(string $id): View
+    {
+        $albumId = decryptShareId($id);
+        if (!$albumId) {
+            abort(404);
+        }
+
+        $album = Album::with('user')->find($albumId);
+        if (!$album) {
+            abort(404);
+        }
+
+        return view('frontend.pages.deeplink', [
+            'type' => 'album',
+            'title' => $album->title,
+            'subtitle' => $album->user?->name ?? 'WEMU Artist',
+            'description' => $album->description ?: "Listen to {$album->title} on WEMU",
+            'image' => $album->image_path,
+            'shareUrl' => $album->share_link,
+            'appDeepLink' => "wemu://album/{$id}",
+        ]);
+    }
+
+    /**
+     * Web fallback page for shared playlist deep links.
+     */
+    public function playlist(string $id): View
+    {
+        $playlistId = decryptShareId($id);
+        if (!$playlistId) {
+            abort(404);
+        }
+
+        $playlist = PlayList::with('user')->find($playlistId);
+        if (!$playlist) {
+            abort(404);
+        }
+
+        return view('frontend.pages.deeplink', [
+            'type' => 'playlist',
+            'title' => $playlist->title,
+            'subtitle' => $playlist->user?->name ?? 'WEMU Playlist',
+            'description' => $playlist->description ?: "Listen to {$playlist->title} on WEMU",
+            'image' => $playlist->cover_image_path,
+            'shareUrl' => $playlist->share_link,
+            'appDeepLink' => "wemu://playlist/{$id}",
+        ]);
     }
 }

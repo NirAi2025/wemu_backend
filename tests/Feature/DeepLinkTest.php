@@ -156,4 +156,29 @@ class DeepLinkTest extends TestCase
         $this->assertNull(decryptShareId('invalid-tampered-token'));
         $this->assertNull(decryptShareId(''));
     }
+
+    /**
+     * Test web fallback routes return 404 for invalid tokens and view renders cleanly.
+     */
+    public function test_deeplink_web_routes_and_view(): void
+    {
+        $this->get('/song/invalid-token')->assertStatus(404);
+        $this->get('/album/invalid-token')->assertStatus(404);
+        $this->get('/playlist/invalid-token')->assertStatus(404);
+
+        $html = view('frontend.pages.deeplink', [
+            'type' => 'song',
+            'title' => 'Test Song',
+            'subtitle' => 'Test Artist',
+            'description' => 'Listen to Test Song on WEMU',
+            'image' => 'https://wemu.online/assets/media/books/11.png',
+            'shareUrl' => 'https://wemu.online/song/abc',
+            'appDeepLink' => 'wemu://song/abc',
+        ])->render();
+
+        $this->assertStringContainsString('Test Song', $html);
+        $this->assertStringContainsString('Test Artist', $html);
+        $this->assertStringContainsString('wemu://song/abc', $html);
+        $this->assertStringContainsString('Open in WEMU App', $html);
+    }
 }

@@ -72,4 +72,7 @@ Route::controller(DeepLinkController::class)->group(function () {
     Route::get('/apple-app-site-association', 'appleAppSiteAssociation')->name('apple.app-site-association');
     Route::get('/.well-known/apple-app-site-association', 'appleAppSiteAssociation')->name('apple.well-known.app-site-association');
     Route::get('/.well-known/assetlinks.json', 'assetLinks')->name('android.assetlinks');
+    Route::get('/song/{id}', 'song')->name('deeplink.song');
+    Route::get('/album/{id}', 'album')->name('deeplink.album');
+    Route::get('/playlist/{id}', 'playlist')->name('deeplink.playlist');
 });
