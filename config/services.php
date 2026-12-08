@@ -44,7 +44,7 @@ return [
     ],
 
     'android' => [
-        'package_name' => env('ANDROID_PACKAGE_NAME', 'com.wemu.app'),
+        'package_name' => env('ANDROID_PACKAGE_NAME', 'com.onlinemusic.wemu'),
         'sha256_cert_fingerprints' => env('ANDROID_SHA256_FINGERPRINT', ''),
     ],
 

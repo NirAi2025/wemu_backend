@@ -65,14 +65,15 @@ class DeepLinkController extends Controller
      * Serve Android Digital Asset Links for Android App Links.
      *
      * Accessible via:
+     * - https://yourdomain.com/assetlinks.json
      * - https://yourdomain.com/.well-known/assetlinks.json
      *
      * @return JsonResponse
      */
     public function assetLinks(): JsonResponse
     {
-        $package = config('services.android.package_name', env('ANDROID_PACKAGE_NAME', 'com.wemu.app'));
-        $fingerprints = config('services.android.sha256_cert_fingerprints', env('ANDROID_SHA256_FINGERPRINT', ''));
+        $package = config('services.android.package_name') ?: env('ANDROID_PACKAGE_NAME', 'com.onlinemusic.wemu');
+        $fingerprints = config('services.android.sha256_cert_fingerprints') ?: env('ANDROID_SHA256_FINGERPRINT', '');
 
         $shaList = array_values(array_filter(array_map('trim', explode(',', (string) $fingerprints))));
 
@@ -85,7 +86,8 @@ class DeepLinkController extends Controller
                     'namespace' => 'android_app',
                     'package_name' => $package,
                     'sha256_cert_fingerprints' => !empty($shaList) ? $shaList : [
-                        'FA:C6:17:45:DC:09:03:78:6F:B9:ED:E6:2A:96:2B:39:9F:73:48:F0:BB:6F:89:9B:83:32:66:75:91:03:3B:9C'
+                        '91:49:54:50:AA:0A:77:59:DA:F6:0F:9A:13:E3:8A:7F:C3:EE:C0:1F:8A:DC:6F:A9:84:F1:B0:E3:A3:65:0B:35',
+                        'FA:C6:17:45:DC:09:03:78:6F:B9:ED:E6:2A:96:2B:39:9F:73:48:F0:BB:6F:89:9B:83:32:66:75:91:03:3B:9C',
                     ],
                 ],
             ],

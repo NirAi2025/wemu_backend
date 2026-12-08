@@ -76,6 +76,21 @@ class DeepLinkTest extends TestCase
      */
     public function test_android_assetlinks(): void
     {
+        // Default payload at /assetlinks.json
+        $defaultResponse = $this->get('/assetlinks.json');
+        $defaultResponse->assertStatus(200);
+        $defaultResponse->assertHeader('Content-Type', 'application/json');
+
+        $defaultData = $defaultResponse->json();
+        $this->assertEquals(['delegate_permission/common.handle_all_urls'], $defaultData[0]['relation']);
+        $this->assertEquals('android_app', $defaultData[0]['target']['namespace']);
+        $this->assertEquals('com.onlinemusic.wemu', $defaultData[0]['target']['package_name']);
+        $this->assertEquals([
+            '91:49:54:50:AA:0A:77:59:DA:F6:0F:9A:13:E3:8A:7F:C3:EE:C0:1F:8A:DC:6F:A9:84:F1:B0:E3:A3:65:0B:35',
+            'FA:C6:17:45:DC:09:03:78:6F:B9:ED:E6:2A:96:2B:39:9F:73:48:F0:BB:6F:89:9B:83:32:66:75:91:03:3B:9C',
+        ], $defaultData[0]['target']['sha256_cert_fingerprints']);
+
+        // Configured override at /.well-known/assetlinks.json
         config([
             'services.android.package_name' => 'com.wemu.music',
             'services.android.sha256_cert_fingerprints' => '11:22:33:44:55:66',

@@ -71,6 +71,7 @@ Route::match(['get', 'post'], '/delete/account', [\App\Http\Controllers\Admin\Au
 Route::controller(DeepLinkController::class)->group(function () {
     Route::get('/apple-app-site-association', 'appleAppSiteAssociation')->name('apple.app-site-association');
     Route::get('/.well-known/apple-app-site-association', 'appleAppSiteAssociation')->name('apple.well-known.app-site-association');
+    Route::get('/assetlinks.json', 'assetLinks')->name('android.root.assetlinks');
     Route::get('/.well-known/assetlinks.json', 'assetLinks')->name('android.assetlinks');
     Route::get('/song/{id}', 'song')->name('deeplink.song');
     Route::get('/album/{id}', 'album')->name('deeplink.album');
